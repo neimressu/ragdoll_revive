@@ -33,10 +33,6 @@ public class ReviveHandler {
         boolean isReviveItem = ReviveManager.isValidReviveItem(itemId);
         boolean isExtendItem = ReviveManager.isValidExtendItem(itemId);
 
-        if(!player.level().isClientSide()) {
-            log.debug(ReviveManager.isDataItem(player.level(), itemId));
-        }
-
         if (!isReviveItem && !isExtendItem) {
             return;
         }
