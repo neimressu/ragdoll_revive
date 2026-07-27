@@ -6,6 +6,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 
@@ -13,6 +15,8 @@ import static com.neimressu.ragdollRevive.RagdollRevive.MODID;
 
 @EventBusSubscriber(modid = MODID)
 public class GiveUpHandler {
+    private static final Logger log = LogManager.getLogger(GiveUpHandler.class);
+
     @SubscribeEvent
     public static void onPlayerTick(ServerTickEvent.Post event){
         if (!CommonConfig.CAN_PLAYER_GIVE_UP.getAsBoolean()) return;
@@ -63,7 +67,9 @@ public class GiveUpHandler {
 
             if (data.givingTick()==0 && player.getPersistentData().getBoolean("wantToGiveUp")) {
                 var dyingData = ReviveManager.DYING.get(player.getUUID());
+                player.setInvulnerable(false);
                 player.hurt(dyingData.damageSource(),Float.MAX_VALUE);
+                log.debug(dyingData.damageSource());
                 ReviveManager.DYING.remove(player.getUUID());
                 ReviveManager.GIVINGUP.remove(player.getUUID());
                 PacketDistributor.sendToPlayer(player,new TimerPayLoad(0,2));

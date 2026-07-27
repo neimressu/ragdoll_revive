@@ -19,6 +19,8 @@ import org.apache.logging.log4j.Logger;
 @EventBusSubscriber(modid = RagdollRevive.MODID)
 public class ReviveHandler {
 
+    private static final Logger log = LogManager.getLogger(ReviveHandler.class);
+
     @SubscribeEvent
     public static void onUse(PlayerInteractEvent.RightClickItem event) {
 
@@ -30,6 +32,10 @@ public class ReviveHandler {
                         .toString();
         boolean isReviveItem = ReviveManager.isValidReviveItem(itemId);
         boolean isExtendItem = ReviveManager.isValidExtendItem(itemId);
+
+        if(!player.level().isClientSide()) {
+            log.debug(ReviveManager.isDataItem(player.level(), itemId));
+        }
 
         if (!isReviveItem && !isExtendItem) {
             return;

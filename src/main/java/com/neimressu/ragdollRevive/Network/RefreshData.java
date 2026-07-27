@@ -18,9 +18,9 @@ public class RefreshData {
     public static void onLoad(ServerStartedEvent event) {
          refreshTime = CommonConfig.NETWORK_REFRESH.getAsInt();
     }
-
+    /*
     @SubscribeEvent
-    public static void networkRefreshTicks(ServerTickEvent.Pre event){
+    public static void networkRefreshTicks(ServerTickEvent.Post event){
         if (event.getServer().getTickCount()%refreshTime==0) {
             for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
                 if (player.getPersistentData().getBoolean("isDying")) {
@@ -42,4 +42,5 @@ public class RefreshData {
             }
         }
     }
+ */
 }
