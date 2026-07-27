@@ -17,7 +17,6 @@ public class CommonConfig {
     public static final ModConfigSpec.IntValue GIVE_UP_TIMER;
     public static final ModConfigSpec.BooleanValue CAN_PLAYER_GIVE_UP;
     public static final ModConfigSpec.BooleanValue CAN_BE_REVIVED_IN_SP;
-    public static final ModConfigSpec.IntValue NETWORK_REFRESH;
 
     static {
         BUILDER.push("Revive Settings");
@@ -59,9 +58,6 @@ public class CommonConfig {
         CAN_BE_REVIVED_IN_SP = BUILDER
                 .comment("Can player be in crit state while in the singleplayer world?")
                         .define("canBeRevivedInSp",false);
-        NETWORK_REFRESH = BUILDER
-                .comment("How often in ticks players will receive more fresh info. Low values may impact on the networking performance (Requires server restart)")
-                        .defineInRange("networkRefresh",200,20,Integer.MAX_VALUE);
         BUILDER.pop();
         SPEC = BUILDER.build();
     }
