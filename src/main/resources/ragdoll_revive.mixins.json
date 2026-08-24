@@ -3,7 +3,8 @@
   "package": "com.neimressu.ragdollRevive.Mixins",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "CorpseDeathHandlerMixin"
+    "CorpseDeathHandlerMixin",
+    "RagdollAPIMixin"
   ],
   "injectors": {
     "defaultRequire": 1

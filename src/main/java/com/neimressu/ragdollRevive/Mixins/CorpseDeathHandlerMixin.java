@@ -3,6 +3,7 @@ package com.neimressu.ragdollRevive.Mixins;
 import com.neimressu.ragdollRevive.ReviveManager;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -22,6 +23,11 @@ public class CorpseDeathHandlerMixin {
             if (server == null) return;
 
             if (ReviveManager.isLonePlayer(server)) return;
+
+            DamageSource source = event.getSource();
+            String damageType = source.typeHolder().getRegisteredName();
+            if (ReviveManager.isExcludedDamage(damageType))
+                return;
 
             if (!player.getPersistentData().getBoolean("isDying")) {
                 ci.cancel();

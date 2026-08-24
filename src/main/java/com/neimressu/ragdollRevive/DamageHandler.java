@@ -19,8 +19,14 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 @EventBusSubscriber(modid = RagdollRevive.MODID)
 public class DamageHandler {
+
+    private static final Map<UUID, DamageSource> PENDING_SOURCES = new ConcurrentHashMap<>();
 
     private static final Logger log = LogManager.getLogger(DamageHandler.class);
 
@@ -29,8 +35,13 @@ public class DamageHandler {
         if (!(event.getEntity() instanceof ServerPlayer player))
             return;
         MinecraftServer server = event.getEntity().getServer();
+        boolean isCanceled = NeoForge.EVENT_BUS.post(new PlayerCritStateEvent(player)).isCanceled();
+
+        if (isCanceled) {
+            return;
+        }
         if (server == null) return;
-        //if (ReviveManager.isLonePlayer(server)) return;
+        if (ReviveManager.isLonePlayer(server)) return;
 
         if (player.getPersistentData().getBoolean("mustDie")) {
             player.getPersistentData().putBoolean("mustDie", false);
@@ -55,43 +66,75 @@ public class DamageHandler {
         if (player.getPersistentData().getBoolean("isDying") && ReviveManager.isInvulnerableInCritState()) {
             return;
         }
-
-        boolean isCanceled = NeoForge.EVENT_BUS.post(new PlayerCritStateEvent(player)).isCanceled();
-
-        if (isCanceled) {
-            return;
-        }
+        event.setCanceled(true);
 
         DamageSource source = event.getSource();
         String damageType = source.typeHolder().getRegisteredName();
         if (ReviveManager.isExcludedDamage(damageType))
             return;
-        RagdollSession session;
+        PENDING_SOURCES.put(player.getUUID(), source);
+        event.setCanceled(true);
+        if (ReviveManager.isExcludedDamage(damageType)) return;
         if (!RagdollAPI.isRagdolled(player)) {
-            session = RagdollAPI.launch(
-                    player,
-                    player.getDeltaMovement().scale(15)
+            RagdollAPI.launch(
+                    player
+                    ,player.getDeltaMovement().scale(15)
             );
         } else {
-            session = RagdollAPI.activeSession(player);
+            RagdollAPI.activeSession(player);
         }
-        if (session == null) return;
+    }
+
+    public static void onRagdollSessionCreated(
+            ServerPlayer player,
+            RagdollSession session
+    ) {
+        if (session == null)
+            return;
+
+        DamageSource source = PENDING_SOURCES.remove(player.getUUID());
+
+        if (source == null) {
+            log.warn(
+                    "No DamageSource found for {}",
+                    player.getName().getString()
+            );
+            return;
+        }
+
         session.setDismountLocked(true);
 
         if (ReviveManager.isInvulnerableInCritState()) {
             player.setInvulnerable(true);
         }
+
         player.setHealth(6.0F);
         player.getPersistentData().putBoolean("isDying", true);
 
-        player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, Integer.MAX_VALUE, 0, false, false));
-        player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, Integer.MAX_VALUE, 0, false, false));
+        player.addEffect(new MobEffectInstance(
+                MobEffects.DARKNESS,
+                Integer.MAX_VALUE,
+                0,
+                false,
+                false
+        ));
+
+        player.addEffect(new MobEffectInstance(
+                MobEffects.BLINDNESS,
+                Integer.MAX_VALUE,
+                0,
+                false,
+                false
+        ));
 
         ReviveManager.DYING.put(
                 player.getUUID(),
                 new ReviveManager.DyingPlayer(
                         player.getUUID(),
-                        (int) (player.serverLevel().getGameTime() + ReviveManager.getReviveTime()),
+                        (int) (
+                                player.serverLevel().getGameTime()
+                                        + ReviveManager.getReviveTime()
+                        ),
                         session,
                         source
                 )
@@ -106,7 +149,7 @@ public class DamageHandler {
         );
 
         player.sendSystemMessage(Component.translatable("text.player.is_dying",
-                ReviveManager.getReviveTime() / 20
+                        ReviveManager.getReviveTime() / 20
                 ).withStyle(ChatFormatting.RED)
         );
         if (CommonConfig.CAN_PLAYER_GIVE_UP.getAsBoolean()) {
@@ -118,6 +161,5 @@ public class DamageHandler {
             );
         }
         PacketDistributor.sendToPlayer(player, new TimerPayLoad(ReviveManager.getReviveTime(),1));
-        event.setCanceled(true);
     }
 }

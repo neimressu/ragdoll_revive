@@ -9,7 +9,18 @@ version = mod_version
 group = mod_group_id
 
 repositories {
-    mavenLocal()
+    //mavenLocal()
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
 }
 
 base {
@@ -101,9 +112,9 @@ processResources {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 dependencies {
-    implementation files("libs/sable_player_ragdoll-1.21.1-0.6.7.jar")
-    implementation files("libs/sable-neoforge-1.21.1-2.0.1.jar")
-    compileOnly files("libs/ragdoll_corpse-1.21.1-0.1.0.jar")
+    implementation "maven.modrinth:T9PomCSv:U678xqle"
+    implementation "maven.modrinth:I3mWDgfy:CyKh8XSr"
+    implementation "maven.modrinth:uetGbPKW:DwA6a1pT"
     compileOnly group: 'org.spongepowered', name: 'mixin', version: '0.8.5'
     compileOnly group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.4.1'
     annotationProcessor group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.4.1'

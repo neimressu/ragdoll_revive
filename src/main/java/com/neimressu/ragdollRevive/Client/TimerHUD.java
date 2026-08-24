@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 
@@ -20,6 +21,12 @@ public class TimerHUD {
     public static int giveUpTimerValue = 0;
     @SubscribeEvent
     public static void clientTick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+
+        if (mc.getSingleplayerServer() != null && mc.getSingleplayerServer().isPaused()) {
+            return;
+        }
+
         if (timerValue!=0) {
             timerValue--;
         }
@@ -29,8 +36,8 @@ public class TimerHUD {
     }
     @SubscribeEvent
     public static void render(RenderGuiEvent.Post event) {
-
         Minecraft mc = Minecraft.getInstance();
+
         if (timerValue!=0) {
             event.getGuiGraphics().drawCenteredString(
                     mc.font,
@@ -49,5 +56,11 @@ public class TimerHUD {
                     0xFFFF5555
             );
         }
+    }
+
+    @SubscribeEvent
+    public static void onServerQuit(ClientPlayerNetworkEvent.LoggingOut event) {
+        timerValue = 0;
+        giveUpTimerValue = 0;
     }
 }
